@@ -51,6 +51,12 @@ public interface IApiDataService
   Task<List<PatternDto>> GetEttPatternsAsync();
   Task<List<Dictionary<string, object>>> GetEttReportAsync(string pattern, DateTime fromDate, DateTime toDate);
   Task<ReportDownloadResult> DownloadEttReportExcelAsync(string pattern, DateTime startDate, DateTime endDate);
+
+  Task<List<ComparisonMeterReadingResponseDto>> ComparisonMeterReading(
+    Months fMonth,
+    int fYear,
+    Months sMonth,
+    int sYear);
 }
 
 public sealed record ReportDownloadResult(byte[]? Content, string FileName, string ContentType, string? ErrorMessage)

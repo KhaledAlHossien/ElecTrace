@@ -1,5 +1,6 @@
 ﻿using Application.Features.MeterReading.Command.AddFromMobile;
 using Application.Features.MeterReading.Command.Cerate;
+using Application.Features.MeterReading.Command.Comparison;
 using Application.Features.MeterReading.Command.Delete;
 using Application.Features.MeterReading.Command.ImportCurrentReadings;
 using Application.Features.MeterReading.Command.ImportReadings;
@@ -113,6 +114,13 @@ namespace API.Controllers
 
       var result = await _mediator.Send(command);
       return result ? Ok("تم الاستيراد بنجاح") : BadRequest("فشل الاستيراد");
+    }
+
+    [HttpGet("Comparison")]
+    public async Task<IActionResult> Comparison([FromQuery] Months fMonth, [FromQuery] int fYear , [FromQuery] Months sMonth, [FromQuery] int sYear)
+    {
+      var result = await _mediator.Send(new ComparisonMeterReadingCommand(fMonth,fYear,sMonth,sYear));
+      return Ok(result);
     }
   }
 }
