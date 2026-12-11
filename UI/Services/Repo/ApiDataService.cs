@@ -346,4 +346,14 @@ public class ApiDataService : IApiDataService
 
     await EnsureSuccessAsync(response);
   }
+
+  public async Task<List<ComparisonMeterReadingResponseDto>> ComparisonMeterReading(
+      Months fMonth,
+      int fYear,
+      Months sMonth,
+      int sYear)
+  {
+    return await GetListAsync<ComparisonMeterReadingResponseDto>(
+        $"api/MeterReading/Comparison?fMonth={fMonth}&fYear={fYear}&sMonth={sMonth}&sYear={sYear}");
+  }
 }

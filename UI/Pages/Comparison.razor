@@ -1,0 +1,277 @@
+﻿@page "/comparison"
+@attribute [Authorize]
+@inject IApiDataService Api
+@inject ToastService Toasts
+
+@if (showFilters)
+{
+<PageTitle>مقارنة استهلاك العدادات</PageTitle>
+
+<section class="page-header">
+    <div>
+        <p class="eyebrow">
+            <Icon Name="chart-no-axes-combined" Size="13" />
+            تقارير الاستهلاك
+        </p>
+        <h1>مقارنة استهلاك العدادات</h1>
+        <p>مقارنة استهلاك الأقسام بين شهرين ومعرفة التغير في الاستهلاك.</p>
+    </div>
+</section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>فترة المقارنة</h2>
+                <p>حدد الشهرين المطلوب مقارنة استهلاكهما.</p>
+            </div>
+        </div>
+
+        <div class="form-stack">
+            <div class="form-row">
+                <div>
+                    <label class="form-label">الشهر الأول</label>
+                    <InputSelect class="form-control" @bind-Value="fMonth">
+                        @foreach (var month in Enum.GetValues<Months>())
+                        {
+                            <option value="@month">@MonthName(month)</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div>
+                    <label class="form-label">السنة الأولى</label>
+                    <InputSelect class="form-control" @bind-Value="fYear">
+                        @foreach (var year in Years)
+                        {
+                            <option value="@year">@year</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label class="form-label">الشهر الثاني</label>
+                    <InputSelect class="form-control" @bind-Value="sMonth">
+                        @foreach (var month in Enum.GetValues<Months>())
+                        {
+                            <option value="@month">@MonthName(month)</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div>
+                    <label class="form-label">السنة الثانية</label>
+                    <InputSelect class="form-control" @bind-Value="sYear">
+                        @foreach (var year in Years)
+                        {
+                            <option value="@year">@year</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button class="btn btn-primary"
+                @onclick="Compare"
+                disabled="@isLoading">
+                    @if (isLoading)
+                    {
+                        <span class="spinner"></span>
+                    }
+                    else
+                    {
+                        <Icon Name="search" Size="17" />
+                    }
+                    <span>تنفيذ المقارنة</span>
+                </button>
+            </div>
+        </div>
+    </section>
+    <hr />
+}
+@if (isLoading)
+{
+    <section class="panel">
+        <TableSkeleton Rows="8" Columns="6" />
+    </section>
+}
+else if (hasCompared)
+{
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>نتائج المقارنة</h2>
+                <p>
+                    @MonthName((Months)LatestDate.Month) / @LatestDate.Year
+                    مقابل
+                    @MonthName((Months)OldestDate.Month) / @OldestDate.Year
+                </p>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <span class="status-pill success">
+                    @comparison.Count قسم
+                </span>
+                @if (!showFilters && hasCompared)
+                {
+                    <button class="btn btn-light btn-sm"
+                            @onclick="() => showFilters = true">
+                        <Icon Name="sliders-horizontal" Size="16" />
+                        <span>تغيير فترة المقارنة</span>
+                    </button>
+                }
+            </div>
+        </div>
+
+        @if (!comparison.Any())
+        {
+            <EmptyState Title="لا توجد نتائج"
+                        Text="لم يتم العثور على أقسام للمقارنة."
+                        IconName="chart-no-axes-combined" />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>القسم</th>
+                            <th>رمز العداد</th>
+                            <th>
+                                @MonthName((Months)LatestDate.Month) / @LatestDate.Year
+                                <span class="text-muted">(الأحدث)</span>
+                            </th>
+
+                            <th>
+                                @MonthName((Months)OldestDate.Month) / @OldestDate.Year
+                                <span class="text-muted">(الأقدم)</span>
+                            </th>
+                            <th>الفرق</th>
+                            <th>الملاحظة</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @{
+                            var index = 0;
+                        }
+
+                        @foreach (var item in comparison)
+                        {
+                            <tr style="--i:@(index++ % 25)"
+                                @key="index">
+
+                                <td>@index</td>
+
+                                <td>
+                                    <strong>@item.DepartmentName</strong>
+                                </td>
+
+                                <td>
+                                    <span class="status-pill neutral">
+                                        @item.MeterCode
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @item.FConsumption.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @item.SConsumption.ToString("N2")
+                                </td>
+
+                                <td>
+                                    <strong class="@(item.Difference > 0 ? "text-danger" : item.Difference < 0 ? "text-success" : "")">
+                                        @item.Difference.ToString("N2")
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <span class="status-pill @(item.Difference > 0 ? "danger" : item.Difference < 0 ? "success" : "neutral")">
+                                        @item.Note
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private List<ComparisonMeterReadingResponseDto> comparison = [];
+
+    private Months fMonth = (Months)DateTime.Now.AddMonths(-1).Month;
+    private int fYear = DateTime.Now.AddMonths(-1).Year;
+
+    private Months sMonth = (Months)DateTime.Now.Month;
+    private int sYear = DateTime.Now.Year;
+
+    private bool isLoading;
+    private bool hasCompared;
+    private bool showFilters = true;
+
+    private List<int> Years =>
+        Enumerable.Range(DateTime.Now.Year - 5, 7)
+            .Reverse()
+            .ToList();
+
+    private async Task Compare()
+    {
+        isLoading = true;
+
+        try
+        {
+            comparison = await Api.ComparisonMeterReading(
+                fMonth, fYear, sMonth, sYear
+            ) ?? [];
+
+            hasCompared = true;
+            showFilters = false;
+        }
+        catch (Exception ex)
+        {
+            Toasts.Error(ex.Message);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private static string MonthName(Months month) => month switch
+    {
+        Months.January => "كانون الثاني",
+        Months.February => "شباط",
+        Months.March => "آذار",
+        Months.April => "نيسان",
+        Months.May => "أيار",
+        Months.June => "حزيران",
+        Months.July => "تموز",
+        Months.August => "آب",
+        Months.September => "أيلول",
+        Months.October => "تشرين الأول",
+        Months.November => "تشرين الثاني",
+        Months.December => "كانون الأول",
+        _ => month.ToString()
+    };
+
+    private DateTime FirstDate =>
+    new(fYear, (int)fMonth, 1);
+
+    private DateTime SecondDate =>
+        new(sYear, (int)sMonth, 1);
+
+    // التاريخ الأحدث
+    private DateTime LatestDate =>
+        FirstDate >= SecondDate ? FirstDate : SecondDate;
+
+    // التاريخ الأقدم
+    private DateTime OldestDate =>
+        FirstDate < SecondDate ? FirstDate : SecondDate;
+}
