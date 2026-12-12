@@ -1,4 +1,5 @@
 ﻿using Domain.Entities;
+using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.IO;
@@ -19,14 +20,24 @@ namespace Persistence.Data
             {
                 context.SystemInfos.Add(new SystemInfo
                 {
-                    ElectricityPricePerKwh = 1000,
+                    //ElectricityPricePerKwh = 1000,
                     AmeenConnectionString = "Server=SRV1\\MSSQL2014;Database=EttPos;User Id=sa;Password=123456;TrustServerCertificate=True"
                 });
                 await context.SaveChangesAsync();
             }
 
-            // 2. التأكد من وجود دور Admin
-            var adminRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == "Admin");
+      if (!context.PriceTiers.Any())
+      {
+        context.PriceTiers.Add(new PriceTier
+        {
+          Name = "Standard",
+          Price = 250
+        });
+        await context.SaveChangesAsync();
+      }
+
+      // 2. التأكد من وجود دور Admin
+      var adminRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == "Admin");
             if (adminRole == null)
             {
                 adminRole = new Role { Name = "Admin" };

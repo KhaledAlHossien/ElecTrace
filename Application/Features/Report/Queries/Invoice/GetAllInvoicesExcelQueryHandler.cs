@@ -63,8 +63,8 @@ namespace Application.Features.Reports.Queries.GetAllInvoicesExcel
                         CurrentReading = 0,
                         ActualConsumption = dept.FixedValue,
                         ConversionFactor = dept.ConversionFactor,
-                        PricePerKilo = systemInfo.ElectricityPricePerKwh,
-                        TotalCost = dept.FixedValue * systemInfo.ElectricityPricePerKwh * dept.ConversionFactor,
+                        PricePerKilo = dept.PriceTier.Price,
+                        TotalCost = dept.FixedValue * dept.PriceTier.Price * dept.ConversionFactor,
                         IsMissing = false
                     });
                     continue;

@@ -49,8 +49,9 @@ namespace Infrastructure.Servicies
     public async Task<IEnumerable<MeterReading>> GetByMonthAndYearAsync(Domain.Enums.Months month, int year)
     {
       return await _context.MeterReadings
-          .Where(m => m.Month == month && m.CreatedAt.Year == year)
+          .Where(m => m.Month == month && m.Year == year)
           .Include(m => m.Department)
+          .ThenInclude(d => d.PriceTier)
           .AsNoTracking()
           .OrderByDescending(m => m.CreatedAt)
           .ToListAsync();
@@ -116,6 +117,7 @@ namespace Infrastructure.Servicies
             DepartmentId = Dep.Id,
             DepartmentName = row.Cell("B").GetString(),
             Month = month,
+            Year = year,
             PreviousReading = prevReading,
             CurrentReading = currReading,
             ActualConsumption = actualCons,
@@ -137,7 +139,7 @@ namespace Infrastructure.Servicies
       DateTime entryDate = new DateTime(year, (int)month, 1);
 
       var systemInfo = await _systemInfoService.GetAllAsync();
-      var pricePerUnit = systemInfo.FirstOrDefault()?.ElectricityPricePerKwh ?? 0;
+      //var pricePerUnit = systemInfo.FirstOrDefault()?.ElectricityPricePerKwh ?? 0;
 
       foreach (var worksheet in workbook.Worksheets)
       {
@@ -181,13 +183,14 @@ namespace Infrastructure.Servicies
             DepartmentId = Dep.Id,
             DepartmentName = Dep.Name,
             Month = month,
+            Year = year,
             PreviousReading = prevReading,
             CurrentReading = currReading,
             CreatedAt = entryDate
           };
 
           reading.CalculateConsumption();
-          reading.CalculateTotalCost(pricePerUnit, Dep.Discount, Dep.ConversionFactor);
+          reading.CalculateTotalCost(Dep.PriceTier.Price, Dep.Discount, Dep.ConversionFactor);
 
           _context.MeterReadings.Add(reading);
         }
@@ -198,7 +201,17 @@ namespace Infrastructure.Servicies
 
     public async Task<bool> IsRead(int departmentId, Months month, int year)
     {
-      return await _context.MeterReadings.AnyAsync(m => m.DepartmentId == departmentId && m.Month == month && m.CreatedAt.Year == year);
+      return await _context.MeterReadings.AnyAsync(m => m.DepartmentId == departmentId && m.Month == month && m.Year == year);
+    }
+
+    public async Task UpdateRangeAsync(IEnumerable<MeterReading> meterReadings)
+    {
+      foreach (var meterReading in meterReadings)
+      {
+        _context.Entry(meterReading).State = EntityState.Modified;
+      }
+
+      await _context.SaveChangesAsync();
     }
   }
 }

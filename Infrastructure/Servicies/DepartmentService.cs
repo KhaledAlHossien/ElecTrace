@@ -29,6 +29,7 @@ namespace Infrastructure.Servicies
     {
       return await _context.Departments
           .AsNoTracking()
+          .Include(d => d.PriceTier)
           .FirstOrDefaultAsync(d => d.MeterCode == meterCode);
     }
     public async Task<Department?> GetByIdAsync(int id)
@@ -82,6 +83,7 @@ namespace Infrastructure.Servicies
     {
       return await _context.Departments
           .AsNoTracking()
+          .Include(d => d.PriceTier)
           .ToListAsync();
     }
 
@@ -140,6 +142,7 @@ namespace Infrastructure.Servicies
             MeterCode = $"ETT{nextMeterCode:D3}",
             Discount = 0,
             IsActive = true,
+            PriceTierId = 1,
             IsFixed = false,
             FixedValue = 0
           };

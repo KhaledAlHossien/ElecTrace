@@ -62,7 +62,7 @@ namespace Application.Features.MeterReading.Command.AddFromMobile
       }
 
 
-      decimal currentPricePerKwh = systemInfo.ElectricityPricePerKwh;
+      //decimal currentPricePerKwh = systemInfo.ElectricityPricePerKwh;
 
       var meterReading = _mapper.Map<Domain.Entities.MeterReading>(request.Dto);
 
@@ -77,7 +77,8 @@ namespace Application.Features.MeterReading.Command.AddFromMobile
 
       meterReading.CalculateConsumption();
 
-      meterReading.CalculateTotalCost(currentPricePerKwh, department.Discount, department.ConversionFactor);
+      //meterReading.CalculateTotalCost(currentPricePerKwh, department.Discount, department.ConversionFactor);
+      meterReading.CalculateTotalCost(department.PriceTier.Price, department.Discount, department.ConversionFactor);
 
 
       if (meterReading.ActualConsumption == 0)

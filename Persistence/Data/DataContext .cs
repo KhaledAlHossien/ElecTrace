@@ -18,9 +18,10 @@ namespace Persistence.Data
         public DbSet<Department> Departments { get; set; }
         public DbSet<SystemInfo> SystemInfos { get; set; }
         public DbSet<MeterReading> MeterReadings { get; set; }
+        public DbSet<PriceTier> PriceTiers { get; set; }
 
 
-        protected override void OnModelCreating(ModelBuilder builder)
+    protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 

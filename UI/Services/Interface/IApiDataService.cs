@@ -1,6 +1,7 @@
 using Application_Contract.DTOs.Department;
 using Application_Contract.DTOs.MeterReading;
 using Application_Contract.DTOs.Pattern;
+using Application_Contract.DTOs.PriceTier;
 using Application_Contract.DTOs.Role;
 using Application_Contract.DTOs.SystemInfo;
 using Application_Contract.DTOs.User;
@@ -34,7 +35,7 @@ public interface IApiDataService
   Task<RoleResponseDto?> UpdateRoleAsync(int id, RoleRequestDto request);
   Task DeleteRoleAsync(int id);
 
-  Task<List<SystemInfoResponseDto>> GetSystemInfoAsync();
+  //Task<List<SystemInfoResponseDto>> GetSystemInfoAsync();
   Task<SystemInfoResponseDto?> UpdateSystemInfoAsync(int id, UpdateSystemInfoRequestDto request);
 
   Task<AmeenConnectionDto?> GetAmeenConnectionAsync();
@@ -57,6 +58,19 @@ public interface IApiDataService
     int fYear,
     Months sMonth,
     int sYear);
+
+  Task<bool> DataMaintenance(
+  Months Month,
+  int Year
+);
+
+  Task<List<PriceTierResponseDto>> GetPriceTiersAsync();
+
+  Task CreatePriceTierAsync(CreatePriceTierRequestDto dto);
+
+  Task UpdatePriceTierAsync(int id, UpdatePriceTierRequestDto dto);
+
+  Task DeletePriceTierAsync(int id);
 }
 
 public sealed record ReportDownloadResult(byte[]? Content, string FileName, string ContentType, string? ErrorMessage)

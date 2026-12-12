@@ -1,11 +1,13 @@
 using API.SystemBuild;
 using Application;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using Persistence.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. تسجيل الخدمات
 builder.Services.AddApiRegistrationServices(builder.Configuration);
+builder.Services.AddHttpContextAccessor();
 
 // 2. إعداد سياسة CORS
 // المصادقة عن طريق Bearer token (مو كوكيز)، فما في حاجة لـ AllowCredentials.
