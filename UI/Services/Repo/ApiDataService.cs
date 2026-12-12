@@ -1,6 +1,7 @@
 using Application_Contract.DTOs.Department;
 using Application_Contract.DTOs.MeterReading;
 using Application_Contract.DTOs.Pattern;
+using Application_Contract.DTOs.PriceTier;
 using Application_Contract.DTOs.Role;
 using Application_Contract.DTOs.SystemInfo;
 using Application_Contract.DTOs.User;
@@ -147,12 +148,12 @@ public class ApiDataService : IApiDataService
   {
     await DeleteAsync($"api/Role/Delete/{id}");
   }
-
+  /*
   public async Task<List<SystemInfoResponseDto>> GetSystemInfoAsync()
   {
     return await GetListAsync<SystemInfoResponseDto>("api/SystemInfo/GetAll");
   }
-
+  */
   public async Task<SystemInfoResponseDto?> UpdateSystemInfoAsync(int id, UpdateSystemInfoRequestDto request)
   {
     return await PutAsync<SystemInfoResponseDto>($"api/SystemInfo/Update/{id}", request);
@@ -355,5 +356,48 @@ public class ApiDataService : IApiDataService
   {
     return await GetListAsync<ComparisonMeterReadingResponseDto>(
         $"api/MeterReading/Comparison?fMonth={fMonth}&fYear={fYear}&sMonth={sMonth}&sYear={sYear}");
+  }
+
+  public async Task<bool> DataMaintenance(Months month, int year)
+  {
+    var response = await _httpClient.PostAsync(
+        $"api/MeterReading/data-maintenance?Month={month}&Year={year}",
+        null);
+
+    response.EnsureSuccessStatusCode();
+
+    return await response.Content.ReadFromJsonAsync<bool>();
+  }
+
+  public async Task<List<PriceTierResponseDto>> GetPriceTiersAsync()
+  {
+    return await _httpClient.GetFromJsonAsync<List<PriceTierResponseDto>>(
+        "api/PriceTier/GetAll") ?? [];
+  }
+
+  public async Task CreatePriceTierAsync(CreatePriceTierRequestDto dto)
+  {
+    var response = await _httpClient.PostAsJsonAsync(
+        "api/PriceTier/Create", dto);
+
+    response.EnsureSuccessStatusCode();
+  }
+
+  public async Task UpdatePriceTierAsync(
+      int id,
+      UpdatePriceTierRequestDto dto)
+  {
+    var response = await _httpClient.PutAsJsonAsync(
+        $"api/PriceTier/Update/{id}", dto);
+
+    response.EnsureSuccessStatusCode();
+  }
+
+  public async Task DeletePriceTierAsync(int id)
+  {
+    var response = await _httpClient.DeleteAsync(
+        $"api/PriceTier/Delete/{id}");
+
+    response.EnsureSuccessStatusCode();
   }
 }

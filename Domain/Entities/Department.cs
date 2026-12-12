@@ -20,6 +20,8 @@ namespace Domain.Entities
     public bool IsFixed { get; set; }
 
     public decimal FixedValue { get; set; } = 0;
+    public int PriceTierId { get; set; }
+    public PriceTier PriceTier { get; set; } = null!;
   }
 
 }

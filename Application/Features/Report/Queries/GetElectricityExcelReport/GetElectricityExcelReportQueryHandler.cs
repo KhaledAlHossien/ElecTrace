@@ -125,11 +125,6 @@ namespace Application.Features.Report.Queries.GetElectricityExcelReport
 using Application_Contract.DTOs.Report;
 using Application_Contract.Interfaces;
 using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace Application.Features.Report.Queries.GetElectricityExcelReport
 {
@@ -157,15 +152,12 @@ namespace Application.Features.Report.Queries.GetElectricityExcelReport
       var systemInfos = await _systemInfoService.GetAllAsync();
       var systemInfo = systemInfos.FirstOrDefault();
 
-      // 1. جلب القراءات الخاصة بالشهر والسنة
       var readings = await _meterReadingService.GetByMonthAndYearAsync(request.Month, request.Year);
 
-      // 🔥 تعديل مهم: السماح بوجود أكثر من قراءة لنفس القسم
       var readingsGrouped = readings
           .GroupBy(r => r.DepartmentId)
           .ToDictionary(g => g.Key, g => g.ToList());
 
-      // 2. جلب جميع الأقسام
       var allDepartments = await _departmentService.GetAllAsync();
 
       int currentMonthNumber = (int)request.Month;
@@ -182,7 +174,6 @@ namespace Application.Features.Report.Queries.GetElectricityExcelReport
         if (!dept.IsActive)
           continue;
 
-        // الأقسام الثابتة
         if (dept.IsFixed)
         {
           reportData.Add(new ElectricityReportResponseDto
@@ -195,8 +186,8 @@ namespace Application.Features.Report.Queries.GetElectricityExcelReport
             CurrentReading = 0,
             ActualConsumption = dept.FixedValue,
             ConversionFactor = dept.ConversionFactor,
-            PricePerKilo = systemInfo.ElectricityPricePerKwh,
-            TotalCost = dept.FixedValue * systemInfo.ElectricityPricePerKwh * dept.ConversionFactor,
+            PricePerKilo = dept.PriceTier.Price,
+            TotalCost = dept.FixedValue * dept.PriceTier.Price * dept.ConversionFactor,
             IsMissing = false,
             IsRotated = false
           });
@@ -204,7 +195,6 @@ namespace Application.Features.Report.Queries.GetElectricityExcelReport
           continue;
         }
 
-        // الأقسام ذات القراءات المتعددة
         if (readingsGrouped.TryGetValue(dept.Id, out var deptReadings))
         {
           foreach (var reading in deptReadings)
@@ -234,7 +224,6 @@ namespace Application.Features.Report.Queries.GetElectricityExcelReport
         }
         else
         {
-          // لا توجد قراءة لهذا القسم
           reportData.Add(new ElectricityReportResponseDto
           {
             Number = index++,
@@ -245,7 +234,7 @@ namespace Application.Features.Report.Queries.GetElectricityExcelReport
             CurrentReading = 0,
             ActualConsumption = 0,
             ConversionFactor = dept.ConversionFactor,
-            PricePerKilo = systemInfo.ElectricityPricePerKwh,
+            PricePerKilo = dept.PriceTier.Price,
             TotalCost = 0,
             IsMissing = true,
             IsRotated = false

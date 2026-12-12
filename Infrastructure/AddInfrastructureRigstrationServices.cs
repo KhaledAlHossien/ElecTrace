@@ -28,6 +28,7 @@ namespace Infrastructure
             services.AddScoped<IAmeenConnectionService, AmeenConnectionService>();
             services.AddScoped<IMeterReadingService, MeterReadingService>();
             services.AddScoped<IElectricityReportService, ElectricityReportService>();
+            services.AddScoped<IPriceTierService, PriceTierService>();
             services.AddScoped<ETTService>();
 
       //services.AddAuthentication(options =>

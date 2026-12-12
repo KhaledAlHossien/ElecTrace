@@ -91,6 +91,21 @@
                 }
                 <span>تقرير الاستهلاك</span>
             </button>
+            <button class="btn btn-outline-danger"
+                    @onclick="RunDataMaintenance"
+                    disabled="@(isMaintaining || isLoading || isExporting)">
+
+                @if (isMaintaining)
+                {
+                    <span class="spinner"></span>
+                    <span>جاري التنفيذ...</span>
+                }
+                else
+                {
+                    <Icon Name="database" Size="16" />
+                    <span>صيانة البيانات</span>
+                }
+            </button>
         </div>
     </div>
 
@@ -156,6 +171,8 @@
                         <th>السابقة</th>
                         <th>الحالية</th>
                         <th>الاستهلاك</th>
+                        <th>عامل الضرب</th>
+                        <th>سعر الكيلو</th>
                         <th>السعر الإجمالي</th>
                         <th>أُدخلت بواسطة</th>
                         <th></th>
@@ -174,6 +191,8 @@
                             <td>@reading.PreviousReading.ToString("N0")</td>
                             <td>@reading.CurrentReading.ToString("N0")</td>
                             <td><span class="status-pill">@reading.ActualConsumption.ToString("N0") ك.و.س</span></td>
+                            <td>@reading.Department.ConversionFactor</td>
+                            <td>@reading.Department.PriceTier.Price.ToString("N0")</td>
                             <td><strong>@reading.TotalCost.ToString("N0") ل.س</strong></td>
                             <td>
                                 <span class="status-pill neutral">
@@ -281,7 +300,7 @@
     private Dictionary<int, string> searchIndex = new();
     private Dictionary<int, string> meterCodes = new();
     private string searchText = "";
-
+    private bool isMaintaining;
     private bool IsSearching => !string.IsNullOrWhiteSpace(searchText);
 
     // كل كلمة بالبحث لازم تنطبق (AND): "مطعم شام" بيلاقي "مطعم الشام"
@@ -507,7 +526,7 @@
         isSaving = true;
         try
         {
-            await Api.CreateMeterReadingAsync(new CreateMeterReadingRequestDto(form.MeterCode, form.Month, form.CurrentReading, force));
+            await Api.CreateMeterReadingAsync(new CreateMeterReadingRequestDto(form.MeterCode, form.Month, selectedYear, form.CurrentReading, force));
             Toasts.Success($"تم تسجيل قراءة \"{displayName}\".");
 
             ResetFormForNextEntry();
@@ -643,5 +662,45 @@
             Toasts.Error("فشل تنزيل التقرير: " + ex.Message);
         }
         finally { isExporting = false; }
+    }
+
+    private async Task RunDataMaintenance()
+    {
+        var confirmed = await Dialog.ConfirmAsync(new ConfirmOptions
+        {
+            Title = "تأكيد صيانة البيانات",
+            Message = $"هل أنت متأكد من تنفيذ صيانة البيانات لقراءات شهر {MonthName(selectedMonth)} {selectedYear}؟ يرجى التأكد قبل المتابعة.",
+            ConfirmText = "نعم، تنفيذ الصيانة",
+            CancelText = "إلغاء",
+            IsDanger = true
+        });
+
+        if (confirmed != true)
+            return;
+
+        isMaintaining = true;
+
+        try
+        {
+            var result = await Api.DataMaintenance(selectedMonth, selectedYear);
+
+            if (result)
+            {
+                Toasts.Success("تمت صيانة البيانات بنجاح.");
+                await LoadReadings();
+            }
+            else
+            {
+                Toasts.Warning("لم تتم صيانة البيانات.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Toasts.Error($"حدث خطأ أثناء صيانة البيانات: {ex.Message}");
+        }
+        finally
+        {
+            isMaintaining = false;
+        }
     }
 }

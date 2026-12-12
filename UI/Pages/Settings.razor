@@ -9,49 +9,10 @@
     <div>
         <p class="eyebrow"><Icon Name="settings" Size="13" /> إعدادات النظام</p>
         <h1>الإعدادات</h1>
-        <p>سعر الكيلو واط المستخدم بالفواتير، واتصال نظام الأمين لتقارير الحركة اليومية.</p>
     </div>
 </section>
 
 <section class="content-grid">
-    <div class="panel">
-        <div class="panel-header">
-            <div>
-                <h2>سعر الكيلو واط</h2>
-                <p>القيمة الحالية تُطبّق على الحسابات الجديدة والتقارير.</p>
-            </div>
-        </div>
-
-        <div class="price-preview">
-            <span class="price-label">السعر الحالي</span>
-            <strong class="price-value">@form.ElectricityPricePerKwh.ToString("N0") <small>ل.س / ك.و.س</small></strong>
-        </div>
-
-        <EditForm Model="@form" OnValidSubmit="SaveSettings">
-            <DataAnnotationsValidator />
-            <div class="form-stack">
-                <div>
-                    <label class="form-label">السعر الجديد</label>
-                    <div class="input-icon-wrap">
-                        <span class="input-icon"><Icon Name="wallet" Size="17" /></span>
-                        <InputNumber class="form-control" @bind-Value="form.ElectricityPricePerKwh" />
-                    </div>
-                </div>
-                <button class="btn btn-primary" type="submit" disabled="@(isSaving || systemInfoId is null)">
-                    @if (isSaving)
-                    {
-                        <span class="spinner"></span>
-                    }
-                    else
-                    {
-                        <Icon Name="save" Size="17" />
-                    }
-                    <span>حفظ السعر</span>
-                </button>
-            </div>
-        </EditForm>
-    </div>
-
     <div class="panel">
         <div class="panel-header">
             <div>
@@ -177,13 +138,14 @@
 
     protected override async Task OnInitializedAsync()
     {
+        /*
         var info = (await Api.GetSystemInfoAsync()).FirstOrDefault();
         if (info is not null)
         {
             systemInfoId = info.Id;
             form.ElectricityPricePerKwh = info.ElectricityPricePerKwh;
         }
-
+        */
         await LoadConnection();
     }
 

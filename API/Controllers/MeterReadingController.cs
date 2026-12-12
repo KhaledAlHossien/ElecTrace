@@ -1,6 +1,7 @@
 ﻿using Application.Features.MeterReading.Command.AddFromMobile;
 using Application.Features.MeterReading.Command.Cerate;
 using Application.Features.MeterReading.Command.Comparison;
+using Application.Features.MeterReading.Command.DataMaintenance;
 using Application.Features.MeterReading.Command.Delete;
 using Application.Features.MeterReading.Command.ImportCurrentReadings;
 using Application.Features.MeterReading.Command.ImportReadings;
@@ -120,6 +121,13 @@ namespace API.Controllers
     public async Task<IActionResult> Comparison([FromQuery] Months fMonth, [FromQuery] int fYear , [FromQuery] Months sMonth, [FromQuery] int sYear)
     {
       var result = await _mediator.Send(new ComparisonMeterReadingCommand(fMonth,fYear,sMonth,sYear));
+      return Ok(result);
+    }
+
+    [HttpPost("data-maintenance")]
+    public async Task<IActionResult> DataMaintenance([FromQuery] Months Month, [FromQuery] int Year)
+    {
+      var result = await _mediator.Send(new DataMaintenanceCommand(Month,Year));
       return Ok(result);
     }
   }

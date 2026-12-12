@@ -15,6 +15,7 @@ namespace Domain.Entities
 
     public string CreatedByUserId { get; set; } = string.Empty;
     public Months Month { get; set; }
+    public int Year { get; set; }
 
     public decimal PreviousReading { get; set; }
 

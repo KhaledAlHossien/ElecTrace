@@ -17,7 +17,7 @@ namespace Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.9")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -55,10 +55,15 @@ namespace Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("PriceTierId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("MeterCode")
                         .IsUnique();
+
+                    b.HasIndex("PriceTierId");
 
                     b.ToTable("Departments");
                 });
@@ -103,11 +108,34 @@ namespace Persistence.Migrations
                     b.Property<decimal>("TotalCost")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DepartmentId");
 
                     b.ToTable("MeterReadings");
+                });
+
+            modelBuilder.Entity("Domain.Entities.PriceTier", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PriceTiers");
                 });
 
             modelBuilder.Entity("Domain.Entities.Role", b =>
@@ -152,9 +180,6 @@ namespace Persistence.Migrations
 
                     b.Property<string>("AmeenConnectionString")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("ElectricityPricePerKwh")
-                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
@@ -210,6 +235,17 @@ namespace Persistence.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("UserTokens");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Department", b =>
+                {
+                    b.HasOne("Domain.Entities.PriceTier", "PriceTier")
+                        .WithMany()
+                        .HasForeignKey("PriceTierId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PriceTier");
                 });
 
             modelBuilder.Entity("Domain.Entities.MeterReading", b =>

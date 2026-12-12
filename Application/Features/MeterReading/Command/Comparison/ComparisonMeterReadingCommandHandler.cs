@@ -83,10 +83,10 @@ namespace Application.Features.MeterReading.Command.Comparison
           DepartmentName = department.Name,
           MeterCode = department.MeterCode,
 
-          FConsumption = latestConsumption,
-          SConsumption = oldestConsumption,
+          FConsumption = latestConsumption * department.ConversionFactor,
+          SConsumption = oldestConsumption * department.ConversionFactor,
 
-          Difference = difference,
+          Difference = difference * department.ConversionFactor,
 
           Note = difference > 0
                 ? "ارتفاع الاستهلاك"

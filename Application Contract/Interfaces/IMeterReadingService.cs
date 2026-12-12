@@ -19,6 +19,6 @@ namespace Application_Contract.Interfaces
     Task<bool> ImportReadingsFromExcel(Stream fileStream, Months month, int year);
     Task<bool> ImportCurrentReadingsFromExcel(Stream fileStream, Months month, int year);
     Task<bool> IsRead(int departmentId, Months month, int year);
-
+    Task UpdateRangeAsync(IEnumerable<MeterReading> meterReadings);
   }
 }

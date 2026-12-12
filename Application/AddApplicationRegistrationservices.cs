@@ -19,6 +19,7 @@ public static class DependencyInjection
             cfg.AddProfile<DepartmentProfile>();
             cfg.AddProfile<SystemInfoProfile>();
             cfg.AddProfile<MeterReadingProfile>();
+            cfg.AddProfile<PriceTierProfile>();
         });
 
         // تسجيل MediatR
@@ -29,7 +30,7 @@ public static class DependencyInjection
         });
 
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
-        services.AddHttpContextAccessor();
+        //services.AddHttpContextAccessor();
         return services;
     }
 }

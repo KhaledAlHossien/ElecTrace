@@ -144,7 +144,7 @@ public sealed class PendingReadingsQueue : IAsyncDisposable
             {
                 try
                 {
-                    await _api.CreateMeterReadingAsync(new CreateMeterReadingRequestDto(item.MeterCode, item.Month, item.CurrentReading, item.ForceDuplicate));
+                    await _api.CreateMeterReadingAsync(new CreateMeterReadingRequestDto(item.MeterCode, item.Month, item.Year, item.CurrentReading, item.ForceDuplicate));
                     _items.Remove(item);
                     _toasts.Success($"تمت مزامنة قراءة \"{item.DepartmentName}\" بعد استعادة الاتصال.");
                 }

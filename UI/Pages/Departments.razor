@@ -1,4 +1,5 @@
 @page "/departments"
+@using Application_Contract.DTOs.PriceTier
 @attribute [Authorize]
 @inject IApiDataService Api
 @inject IJSRuntime JS
@@ -81,6 +82,7 @@
                         <th>معامل التحويل</th>
                         <th>الخصم</th>
                         <th>الحالة</th>
+                        <th>شريحة السعر</th>
                         <th>ثابت؟</th>
                         <th>القيمة الثابتة</th>
                         <th></th>
@@ -102,6 +104,19 @@
                                     <span class="dot"></span>
                                     @(department.IsActive ? "نشط" : "متوقف")
                                 </span>
+                            </td>
+                            <td>
+                                @if (department.PriceTier != null)
+                                {
+                                    @department.PriceTier.Name
+                                    <span class="text-muted">
+                                        (@department.PriceTier.Price.ToString("N0") ل.س)
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">غير محدد</span>
+                                }
                             </td>
                             <td>@(department.IsFixed ? "نعم" : "لا")</td>
                             <td>@department.FixedValue.ToString("N0") ك.و.س</td>
@@ -146,7 +161,18 @@
                 </div>
             </div>
             <div class="field-hint">قيمة الخصم مبلغ مالي مباشر (مثال: 5000). اتركها 0 للافتراضي.</div>
-
+            <div>
+                <label class="form-label">شريحة السعر</label>
+                <InputSelect class="form-control" @bind-Value="form.PriceTierId">
+                    <option value="0">اختر شريحة السعر</option>
+                    @foreach (var tier in priceTiers)
+                    {
+                        <option value="@tier.Id">
+                            @tier.Name - @tier.Price.ToString("N0") ل.س
+                        </option>
+                    }
+                </InputSelect>
+            </div>
             <div>
                 <label class="form-label">حالة القسم</label>
                 <div class="switch-row">
@@ -197,6 +223,7 @@
     private bool isExporting;
     private bool isFormOpen;
     private string searchText = "";
+    private List<PriceTierResponseDto> priceTiers = [];
 
     private IEnumerable<DepartmentResponseDto> FilteredDepartments =>
         string.IsNullOrWhiteSpace(searchText)
@@ -207,6 +234,12 @@
     protected override async Task OnInitializedAsync()
     {
         await LoadDepartments();
+        await LoadPriceTiers();
+    }
+
+    private async Task LoadPriceTiers()
+    {
+        priceTiers = await Api.GetPriceTiersAsync();
     }
 
     private async Task LoadDepartments()
@@ -233,6 +266,7 @@
             ConversionFactor = department.ConversionFactor,
             DiscountAmount = department.Discount,
             IsActive = department.IsActive,
+            PriceTierId = department.PriceTierId,
             IsFixed = department.IsFixed,
             FixedValue = department.FixedValue
         };
@@ -249,12 +283,12 @@
         {
             if (editingId is int id)
             {
-                await Api.UpdateDepartmentAsync(id, new UpdateDepartmentRequestDto(form.Name, form.ConversionFactor, form.MeterCode, form.DiscountAmount, form.IsActive, form.IsFixed, form.FixedValue));
+                await Api.UpdateDepartmentAsync(id, new UpdateDepartmentRequestDto(form.Name, form.ConversionFactor, form.MeterCode, form.DiscountAmount, form.IsActive, form.PriceTierId, form.IsFixed, form.FixedValue));
                 Toasts.Success("تم تعديل القسم بنجاح.");
             }
             else
             {
-                await Api.CreateDepartmentAsync(new CreateDepartmentRequestDto(form.Name, form.ConversionFactor, form.MeterCode, form.DiscountAmount, form.IsActive, form.IsFixed, form.FixedValue));
+                await Api.CreateDepartmentAsync(new CreateDepartmentRequestDto(form.Name, form.ConversionFactor, form.MeterCode, form.DiscountAmount, form.IsActive, form.PriceTierId, form.IsFixed, form.FixedValue));
                 Toasts.Success("تمت إضافة القسم بنجاح.");
             }
 
@@ -315,6 +349,7 @@
         public decimal ConversionFactor { get; set; } = 1;
         public decimal DiscountAmount { get; set; } = 0;
         public bool IsActive { get; set; } = true;
+        public int PriceTierId { get; set; } = 1;
         public bool IsFixed { get; set; }
         public decimal FixedValue { get; set; } = 0;
     }
