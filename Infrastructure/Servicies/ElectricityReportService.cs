@@ -65,7 +65,7 @@ namespace Infrastructure.Servicies
           worksheet.Cell(currentRowIndex, 2).Value = item.DepartmentName;
           worksheet.Cell(currentRowIndex, 3).Value = item.PreviousReading;
           worksheet.Cell(currentRowIndex, 4).Value = item.CurrentReading;
-          worksheet.Cell(currentRowIndex, 5).Value = item.ActualConsumption * item.ConversionFactor;
+          worksheet.Cell(currentRowIndex, 5).Value = item.ActualConsumption;
           worksheet.Cell(currentRowIndex, 6).Value = item.ConversionFactor;
           worksheet.Cell(currentRowIndex, 7).Value = item.PricePerKilo;
           worksheet.Cell(currentRowIndex, 8).Value = item.TotalCost;
